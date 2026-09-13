@@ -52,6 +52,11 @@ func _get_import_options(_path: String, _preset_index: int):
 	{ ## Creates materials from IronPress file, or overlays existing ones
 		"name": "create_materials",
 		"default_value": true,
+	},
+	{ ## Enables mip-level streaming for all texture files
+		"name": "texture_streaming",
+		"default_value": true,
+		"description": "test"
 	}
 	]
 
@@ -127,11 +132,24 @@ func _import(
 
 				# Modify import configuration
 
+				# Force this to texture streaming as necessary
+				var streaming: bool = options.get("texture_streaming", false)
+				if streaming:
+					import_settings.set_value("remap", "importer", "streamed_texture_2d")
+					import_settings.set_value("remap", "type", "StreamedTexture2D")
+					import_settings.set_value("params", "textures/streaming/enabled", true)
+				else:
+					import_settings.set_value("remap", "importer", "texture")
+					import_settings.set_value("remap", "type", "CompressedTexture2D")
+					import_settings.set_value("params", "textures/streaming/enabled", false)
+
 				# If compression has not been set, enforce it to be 3D with default settings
 				# User can override these after
-				var is_detect3d: bool = import_settings.get_value("params", "detect_3d/compress_to") == 1
-				var is_lossless: bool = import_settings.get_value("params", "compress/mode") == 0
-				if is_detect3d and is_lossless:
+				var is_detect3d: bool = import_settings.get_value("params", "detect_3d/compress_to", 0) == 1
+				var is_lossless: bool = import_settings.get_value("params", "compress/mode", 2) == 0
+				if streaming:
+					import_settings.set_value("params", "mipmaps/generate", true)
+				elif is_detect3d and is_lossless:
 					import_settings.set_value("params", "compress/mode", 2)
 					import_settings.set_value("params", "detect_3d/compress_to", 0)
 					import_settings.set_value("params", "mipmaps/generate", true)
