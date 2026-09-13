@@ -69,7 +69,8 @@ runs:
       if: ${{ inputs.cross-compile == 'true' }}
       shell: bash
       run: |
-        rustup target add x86_64-pc-windows-gnu,wasm32-unknown-emscripten
+        rustup target add x86_64-pc-windows-gnu
+        rustup target wasm32-unknown-emscripten
 
     - name: Build StagToolkit
       if: ${{ ! (inputs.cross-compile == 'true') }}
