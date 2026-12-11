@@ -110,7 +110,7 @@ pub struct SimulatedRopeSettings {
     /// @experimental : Collisions are still a work in progress.
     #[export]
     #[init(val = false)]
-    collision_raycasts: bool,
+    collision_enabled: bool,
 
     /// What layers to perform collision checks, if `collision_raycasts` are enabled.
     #[export(flags_3d_physics)]
@@ -208,6 +208,10 @@ pub struct SimulatedRope {
     #[init(val = true)]
     do_simulation_tick: bool,
 
+    /// Whether to automatically perform collision ticks.
+    #[init(val = false)]
+    do_collision_tick: bool,
+
     /// Internal, simulated rope data.
     data: RopeData,
     /// Internal, rope physics query.
@@ -254,7 +258,9 @@ impl INode3D for SimulatedRope {
     }
 
     fn physics_process(&mut self, delta: f64) {
-        self.tick_collision();
+        if self.do_collision_tick {
+            self.tick_collision();
+        }
 
         if self.do_simulation_tick {
             self.tick_simulation(delta);
@@ -331,6 +337,7 @@ impl SimulatedRope {
         let settings_resource = self.fetch_settings();
         let settings = settings_resource.bind();
 
+        self.do_collision_tick = settings.collision_enabled;
         self.do_simulation_tick = settings.simulation_tick_on_physics;
 
         // Generate new rope data and apply settings
@@ -394,11 +401,13 @@ impl SimulatedRope {
         let settings_resource = self.fetch_settings();
         let settings = settings_resource.bind();
 
+        self.do_collision_tick = settings.collision_enabled;
         self.do_simulation_tick = settings.simulation_tick_on_physics;
 
         self.base_mut()
             .set_physics_process_priority(settings.collision_process_priority);
 
+        // TODO: Godot 4.8 non-alloc physics
         let mut raycast = PhysicsRayQueryParameters3D::new_gd();
         raycast.set_collision_mask(settings.collision_mask);
         raycast.set_collide_with_areas(false);
@@ -483,8 +492,10 @@ impl SimulatedRope {
         // Generate bind map for faster computation
         let mut bind_map = self.data.unique_bind_map(&self.bindings);
 
-        // Combine collision state into bind map, to treat each collision point like it's static
-        bind_map.extend(self.collision_bindings.iter());
+        if !self.collision_bindings.is_empty() {
+            // Combine collision state into bind map, to treat each collision point like it's static
+            bind_map.extend(self.collision_bindings.iter());
+        }
 
         // Compute tension data
         self.data.tension(&bind_map);
@@ -548,16 +559,11 @@ impl SimulatedRope {
     /// @experimental: Collision for simulations is still a work in progress. A bit more slow and buggy than helpful at the moment.
     #[func]
     pub fn tick_collision(&mut self) {
-        let settings = self.fetch_settings();
-
-        if !settings.bind().collision_raycasts {
-            return;
-        }
-
         // Fetch physics direct space state
         if let Some(world3d) = self.base().get_world_3d()
             && let Some(mut space) = world3d.get_direct_space_state()
         {
+            let settings = self.fetch_settings();
             self.collision_bindings.clear();
 
             let offset = settings.bind().collision_offset;

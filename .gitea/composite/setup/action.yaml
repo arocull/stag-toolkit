@@ -65,12 +65,14 @@ runs:
         toolchain: ${{ inputs.rust-version }}
         override: false
 
+    # TODO: set up Android NDK so we can cross-compile to Android
+
     - name: Add Rust Cross-Compile Targets
       if: ${{ inputs.cross-compile == 'true' }}
       shell: bash
       run: |
         rustup target add x86_64-pc-windows-gnu
-        rustup target wasm32-unknown-emscripten
+      # aarch64-unknown-linux-gnu aarch64-linux-android wasm32-unknown-emscripten
 
     - name: Build StagToolkit
       if: ${{ ! (inputs.cross-compile == 'true') }}

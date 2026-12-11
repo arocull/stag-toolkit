@@ -6,17 +6,17 @@ use stag_toolkit::simulation::rope::{RopeData, jakobsen_constraint, jakobsen_con
 
 fn rope_constraints(c: &mut Criterion) {
     // Test constraint functions by themselves
-    c.bench_function("rope/jakobsen_contraint", |b| {
+    c.bench_function("rope/jakobsen_constraint_duo", |b| {
         b.iter(|| {
             jakobsen_constraint(
                 black_box(Vec3::splat(2.0)),
                 black_box(Vec3::splat(-2.0)),
                 black_box(0.5),
-            )
+            );
         })
     });
 
-    c.bench_function("rope/jakobsen_contraint_single", |b| {
+    c.bench_function("rope/jakobsen_constraint_single", |b| {
         b.iter(|| {
             jakobsen_constraint_single(
                 black_box(Vec3::splat(2.0)),
@@ -68,6 +68,16 @@ fn rope_simulation(c: &mut Criterion) {
     });
     drop(rope_unique_bind_map);
 
+    // Benchmark finding surrounding bind indices
+    let rope_surrounding_binds = rope.clone();
+    c.bench_function("rope/get_surrounding_bind_indices", |b| {
+        b.iter(|| {
+            rope_surrounding_binds
+                .get_surrounding_bind_indices(black_box(50), black_box(&bindings));
+        });
+    });
+    drop(rope_surrounding_binds);
+
     // Benchmark tension calculations
     let mut rope_tension = rope.clone();
     c.bench_function("rope/tension", |b| {
@@ -86,17 +96,30 @@ fn rope_simulation(c: &mut Criterion) {
     });
     drop(rope_tick);
 
+    // Benchmark constraints at different iteration counts
     let mut rope_constraint = rope.clone();
-    c.bench_function("rope/constrain", |b| {
+    rope_constraint.constraint_iterations = 50; // Simple constraint
+    c.bench_function("rope/constrain:50", |b| {
         b.iter(|| {
             rope_constraint.constrain(black_box(&bindings));
         });
     });
-    drop(rope_constraint);
+    rope_constraint.constraint_iterations = 150; // Constraint used in Law of Entropy
+    c.bench_function("rope/constrain:150", |b| {
+        b.iter(|| {
+            rope_constraint.constrain(black_box(&bindings));
+        });
+    });
+    rope_constraint.constraint_iterations = 500; // Extremely precise constraint
+    c.bench_function("rope/constrain:500", |b| {
+        b.iter(|| {
+            rope_constraint.constrain(black_box(&bindings));
+        });
+    });
 
     // Benchmark lots of step + constrain iterations
     let mut rope_sim = rope.clone();
-    c.bench_function("rope/step + constrain", |b| {
+    c.bench_function("rope/step_constrain", |b| {
         b.iter(|| {
             rope_sim.step(black_box(DELTA));
             rope_sim.constrain(black_box(&bindings));
@@ -106,7 +129,7 @@ fn rope_simulation(c: &mut Criterion) {
 
     // Now, benchmark everything together for a good metric on processing time within Godot
     let mut rope_godot_sim = rope.clone();
-    c.bench_function("rope/full simulation tick)", |b| {
+    c.bench_function("rope/full", |b| {
         b.iter(|| {
             let bind_map = rope_godot_sim.unique_bind_map(black_box(&instance_bindings));
             rope_godot_sim.tension(&bind_map);

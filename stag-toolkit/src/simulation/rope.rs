@@ -5,9 +5,10 @@ use glam::{FloatExt, Vec3, Vec4, Vec4Swizzles, vec3};
 /// Returns a tuple of values A and B, constrainted within the given distance from each other.
 /// Acts as a double-sided Jakobsen constraint, with added strain.
 pub fn jakobsen_constraint(a: Vec3, b: Vec3, ideal_distance: f32) -> (Vec3, Vec3) {
-    let (o, d) = (a - b).normalize_and_length();
+    let o = a - b;
+    let d = o.length();
     // Half the change in distance we need in order to meet the constraint.
-    let distance_offset = (d - ideal_distance) * 0.5;
+    let distance_offset = (d - ideal_distance) * 0.5 / d;
     // Direction from previous point to this one, multiplied by offset distance.
     let offset = o * distance_offset;
     (a - offset, b + offset)

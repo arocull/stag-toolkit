@@ -27,6 +27,7 @@ debug-all:
 	./build.sh build debug $(FEATURE_FLAGS) x86_64-unknown-linux-gnu,x86_64-pc-windows-gnu
 release:
 	./build.sh build release $(FEATURE_FLAGS) x86_64-unknown-linux-gnu,x86_64-pc-windows-gnu
+	# wasm32-unknown-emscripten,aarch64-unknown-linux-gnu
 bundle: debug-all release
 	@mkdir -p build/
 	@cd godot && zip -qqr9 ../build/addon_StagToolkit.zip addons/
