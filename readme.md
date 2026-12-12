@@ -2,7 +2,7 @@
 
 [Godot](https://godotengine.org/) addon and [Rust library](#as-a-rust-library) for real-time 3D games, art, and simulations.
 
-Currently equipped for Godot **4.5**+ on Windows and Linux (gdextension), or all platforms (without gdextension).
+Currently equipped for Godot **4.8**+ on Windows and Linux (gdextension), or all platforms (without gdextension).
 
 > [!WARNING]
 > Areas of this addon are highly experimental and frequently subject to change based on personal needs.
@@ -47,7 +47,7 @@ Or, in your `Cargo.toml`, add:
 ```toml
 [dependencies]
 # ...
-stag-toolkit = "0.5.6"
+stag-toolkit = "0.6.0"
 ```
 
 ## Documentation

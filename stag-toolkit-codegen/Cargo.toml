@@ -1,6 +1,6 @@
 [package]
 name = "stag-toolkit-codegen"
-version = "0.5.6"
+version = "0.6.0"
 edition = "2024"
 license = "Apache-2.0"
 description = "Internal crate used by stag-toolkit"
@@ -12,5 +12,5 @@ path = "src/lib.rs"
 proc-macro = true
 
 [dependencies]
-quote = "1.0.40"
-syn = "2.0.104"
+quote = "1.0.47"
+syn = "2.0.119"
