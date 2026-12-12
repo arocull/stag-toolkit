@@ -628,6 +628,12 @@ func assert_true(value: bool, message: String = "") -> void:
 	if not value:
 		fail("assert wasn't true{0}".format([_format_assertion_message(message)]))
 
+## Assert that a given boolean is false.
+func assert_false(value: bool, message: String = "") -> void:
+	test_data["assertions"] += 1
+	if value:
+		fail("assert wasn't false{0}".format([_format_assertion_message(message)]))
+
 ## Assert that two values are equal.
 func assert_equal(a: Variant, b: Variant, message: String = "") -> void:
 	test_data["assertions"] += 1

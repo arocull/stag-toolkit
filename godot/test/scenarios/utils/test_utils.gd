@@ -58,4 +58,26 @@ func _ready():
 		"res://test/scenarios/rope/test_tension.tscn",
 		"res://test/scenarios/utils/test_utils.tscn"
 	]
-	StagTest	.assert_equal(files_actual, files)
+	StagTest.assert_equal(files_actual, files)
+
+	var full: Dictionary = {
+		"graphics_preset": 1,
+		"graphics_textures": 3,
+		"graphics_fog": 5,
+		"accessibility_gore": false,
+	}
+	var contains: Dictionary = {
+		"graphics_textures": 3,
+		"graphics_fog": 5,
+	}
+	StagTest.assert_true(StagUtils.dictionary_contained(full, contains),
+		"dictionaries with matching contents should validate properly")
+	contains["graphics_textures"] = 2
+	StagTest.assert_false(StagUtils.dictionary_contained(full, contains),
+		"if contents no longer match, the method returns false")
+	contains["graphics_textures"] = 3
+	StagTest.assert_true(StagUtils.dictionary_contained(full, contains),
+		"updating the same dictionary can fix the issue")
+	contains.set("hello", "world")
+	StagTest.assert_false(StagUtils.dictionary_contained(full, contains),
+		"adding an unrelated key to the contains dictionary prevents match")

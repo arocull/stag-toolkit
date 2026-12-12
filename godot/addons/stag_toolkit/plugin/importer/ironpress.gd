@@ -52,10 +52,32 @@ func _get_import_options(_path: String, _preset_index: int):
 	{ ## Creates materials from IronPress file, or overlays existing ones
 		"name": "create_materials",
 		"default_value": true,
-	}
+	},
+	{ ## Enables mip-level streaming for all texture files
+		"name": "texture_streaming",
+		"default_value": true,
+	},
+	{ ## Whether to import this texture as lossless (i.e. used in interface)
+		"name": "compression/lossless",
+		"default_value": false,
+	},
+	{ ## Whether to generate mipmaps for this texture
+		"name": "compression/mipmaps",
+		"default_value": true,
+	},
+	{ ## Whether to use high-quality compression for this texture
+		"name": "compression/high_quality",
+		"default_value": false,
+	},
 	]
 
-func _get_option_visibility(_option: String, _path: StringName, _options: Dictionary) -> bool:
+func _get_option_visibility(_path: String, _option: StringName, _options: Dictionary) -> bool:
+	# Would be useful to show/hide these properties if the interface actually updated when changing them
+	#match option:
+	#	"compression/lossless": # Only show lossless option when texture streaming is disabled
+	#		return not options.get("texture_streaming", true)
+	#	"compression/mipmaps":
+	#		return not options.get("texture_streaming", true)
 	return true
 
 func _import(
@@ -127,14 +149,34 @@ func _import(
 
 				# Modify import configuration
 
+				# Force this to texture streaming as necessary
+				var streaming: bool = options.get("texture_streaming", false)
+				if streaming:
+					import_settings.set_value("remap", "importer", "streamed_texture_2d")
+					import_settings.set_value("remap", "type", "StreamedTexture2D")
+					import_settings.set_value("params", "textures/streaming/enabled", true)
+				else:
+					import_settings.set_value("remap", "importer", "texture")
+					import_settings.set_value("remap", "type", "CompressedTexture2D")
+					import_settings.set_value("params", "textures/streaming/enabled", false)
+
 				# If compression has not been set, enforce it to be 3D with default settings
 				# User can override these after
-				var is_detect3d: bool = import_settings.get_value("params", "detect_3d/compress_to") == 1
-				var is_lossless: bool = import_settings.get_value("params", "compress/mode") == 0
-				if is_detect3d and is_lossless:
-					import_settings.set_value("params", "compress/mode", 2)
-					import_settings.set_value("params", "detect_3d/compress_to", 0)
+				var is_detect3d: bool = import_settings.get_value("params", "detect_3d/compress_to", 0) == 1
+				var is_lossless: bool = options.get("compression/lossless", false)
+				if streaming:
 					import_settings.set_value("params", "mipmaps/generate", true)
+				elif is_lossless:
+					import_settings.set_value("params", "compress/mode", 0)
+					import_settings.set_value("params", "mipmaps/generate", options.get("compression/mipmaps", false))
+					import_settings.set_value("params", "detect_3d/compress_to", 0)
+				else:
+					import_settings.set_value("params", "compress/mode", 2)
+					import_settings.set_value("params", "mipmaps/generate", options.get("compression/mipmaps", true))
+					import_settings.set_value("params", "detect_3d/compress_to", 0)
+
+				# Allow marking things as high-quality
+				import_settings.set_value("params", "compress/high_quality", options.get("compression/high_quality", false))
 
 				# Forcibly enable/disable normal map
 				import_settings.set_value("params", "compress/normal_map", 1 if channel == "normal" else 2)

@@ -147,3 +147,31 @@ static func walk_directory(
 		walk_directory("{0}/{1}".format([directory, subdirpath]).simplify_path(), allowed_extensions, list)
 
 	return list
+
+## Checks if each key-value pair in [code]contains[/code] exists inside [code]full[/code] and is exactly equal.
+##[codeblock]
+##var full: Dictionary = {
+##	"graphics_preset": 1,
+##	"graphics_textures": 3,
+##	"graphics_fog": 5,
+##	"accessibility_gore": false,
+##}
+##var contains: Dictionary = {
+##	"graphics_textures": 3,
+##	"graphics_fog": 5,
+##}
+##
+##print(StagUtils.dictionary_contained(full, contains))
+### Outputs true
+##
+##contains["graphics_textures"] = 2
+##print(StagUtils.dictionary_contained(full, contains))
+### Outputs false
+##[/codeblock]
+static func dictionary_contained(full: Dictionary, contains: Dictionary) -> bool:
+	for key in contains.keys():
+		if not full.has(key):
+			return false
+		if full.get(key) != contains[key]:
+			return false
+	return true
