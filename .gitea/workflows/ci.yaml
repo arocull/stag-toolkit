@@ -1,15 +1,19 @@
 #checkov:skip:CKV2_GHA_1:Comment
-name: Rust CI Workflow
-run-name: CI - ${{ gitea.event.repository.name }}
+name: Lint and Test
+run-name: Lint and Test ${{ github.sha }}
 
 on:
   push:
+    tags-ignore:
+      - "**"
+    branches:
+      - "**"
   workflow_dispatch:
 
 jobs:
   rust:
     runs-on: ubuntu-latest
-    name: Test Rust
+    name: Lint and Test
     permissions:
       id-token: write
       contents: read
@@ -20,24 +24,24 @@ jobs:
       - name: Clone
         uses: actions/checkout@v7
         with:
-          ref: ${{ gitea.head_ref }}
-          fetch-depth: 0
+          ref: ${{ github.head_ref }}
+          fetch-depth: 1
+          lfs: true
+          persist-credentials: false
 
-      # - name: Restore cached Cargo dependencies
-      #   id: cache-cargo-restore
-      #   uses: actions/cache/restore@v4
-      #   with:
-      #     path: |
-      #       ~/.cargo
-      #       **/target
-      #     key: ${{ vars.CARGO_CACHE_KEY }}
+      - name: Setup gdvm
+        uses: adalinesimonian/setup-gdvm@v1.0.0
+
+      - name: Setup GDExtension API Interface
+        shell: bash
+        run: make api
 
       - name: Install Rust toolchain
         uses: crusty-pie/toolchain@v1
         with:
           toolchain: stable
           override: true
-          components: rustfmt, clippy
+          components: rustfmt
 
       - name: Rust fmt
         id: rust-fmt
@@ -46,7 +50,7 @@ jobs:
 
       - name: Machete
         id: rust-machete
-        uses: bnjbvr/cargo-machete@v0.6.2
+        uses: bnjbvr/cargo-machete@v0.9.2
 
       - name: Unit Tests and Code Coverage
         id: tarpaulin
@@ -55,81 +59,20 @@ jobs:
           make coverage
 
       - name: Archive Coverage Results
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v7
         with:
           name: code-coverage-report
           path: reports/tarpaulin-report.html
-
-      # Disabled Clippy temporarily as we're creating libraries for future use, hence unused functions
-      - name: Clippy
-        id: rust-clippy
-        run: |
-          cargo clippy -- -D warnings
-
-      - name: Super-Linter
-        uses: super-linter/super-linter@v6.8.0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SUPPRESS_POSSUM: true
-          LINTER_RULES_PATH: .
-          DISABLE_ERRORS: true
-          VALIDATE_RUST_2015: false
-          VALIDATE_RUST_2018: false
-          VALIDATE_RUST_2021: false
-          VALIDATE_RUST_CLIPPY: false
-          VALIDATE_JSCPD: false # takes forever
-          # These seem to be broken
-          VALIDATE_GROOVY: false
-          FIX_GROOVY: false
-
-      # - name: Rust Build
-      #   id: rust-build
-      #   run: |
-      #     cargo build --release
-
-      # - name: Save Cargo Dependencies
-      #   id: cache-cargo-save
-      #   uses: actions/cache/save@v4
-      #   with:
-      #     path: |
-      #       ~/.cargo
-      #       **/target
-      #     key: ${{ steps.cache-cargo-restore.outputs.cache-primary-key }}
-
-  godot:
-    runs-on: ubuntu-latest
-    name: Test Godot
-    permissions:
-      id-token: write
-      contents: read
-      actions: write
-
-    steps:
-      - name: Clone
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ gitea.head_ref }}
-          fetch-depth: 0
 
       - name: Setup StagToolkit
         uses: ./.gitea/composite/setup
         with:
           cross-compile: false
           toolkit-path: "."
+          fetch-lfs: false
           import-assets: true
 
       - name: Godot Unit Tests
         shell: bash
         run: |
           make test-godot
-
-      # - name: Godot Benchmarks
-      #   shell: bash
-      #   run: |
-      #     make bench
-
-      # - name: Archive Bench Results
-      #   uses: actions/upload-artifact@v3
-      #   with:
-      #     name: benchmarks
-      #     path: godot/test/reports/

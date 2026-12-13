@@ -7,7 +7,8 @@
 		},
 		"YAML": {
 			"hard_tabs": false,
-			"tab_size": 2
+			"tab_size": 2,
+			"formatter": "language_server"
 		},
 		"Shell Script": {
 			"hard_tabs": false,

@@ -16,6 +16,7 @@ godot/local_tests/
 ## GODOT CUSTOM BUILD
 build/
 *.gdkey
+api/
 
 ## PYTHON
 uv.lock

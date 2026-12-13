@@ -63,10 +63,11 @@ Guides are manually documenated in the [docs](docs/) folder.
 
 1. Ensure [Godot](https://godotengine.org/download/archive/) (using version as specified above) and [Rust](https://www.rust-lang.org/) (I use the `stable` version) are installed
 2. Clone this repository
-3. `cd` into this repository and run `cargo fetch`
-4. Run `$ make` if on Linux, or `$ build.cmd` if on Windows
-5. Open the addon project in Godot to verify that it works: `cd godot/ && godot project.godot`
-6. Copy the `godot/addons/stag_toolkit/` directory into your project as `addons/stag_toolkit/`
+3. `cd` into this repository and run `$ cargo fetch`
+4. If you have [gdvm](https://gdvm.io/) installed, run `$ make api`. Otherwise, create a top-level `api/` directory, and inside it run `$ godot --headless --dump-extension-api-with-docs --dump-gdextension-interface-json`
+5. Run `$ make` if on Linux, or `> build.cmd` if on Windows
+6. Open the addon project in Godot to verify that it works: `$ cd godot/ && godot project.godot`
+7. Copy the `godot/addons/stag_toolkit/` directory into your project as `addons/stag_toolkit/`
 
 If desired, you can run `$ make derust` on Linux to remove any Rust-dependent stuff from the addon.
 
@@ -82,13 +83,9 @@ These platforms currently are not supported, but may be supported in the future,
 
 1. Web Export `wasm32-unknown-emscripten` with threads
 2. Web Export `wasm32-unknown-emscripten` without threads
-3. Linux 32-bit
-4. Windows 32-bit
-5. Mac `x86_64-apple-darwin`
+3. Linux Arm64
 
-#### On Linux
-
-Install the proper linkers!
+If on Linux, install the proper linkers!
 
 - Ubuntu: `$ sudo apt-get install mingw-w64`
 - Fedora: `$ sudo dnf install mingw64-gcc`

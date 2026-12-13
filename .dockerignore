@@ -5,10 +5,12 @@
 .vscode/
 target/
 reports/
-sphinx/
 build/
+api/
+sphinx/
+docs/
 godot/.godot/
 !godot/.godot/*.cfg
 godot/build/
 godot/local_tests/
-godot/addons/stag_toolkit/bin/*/
+godot/addons/stag_toolkit/bin/

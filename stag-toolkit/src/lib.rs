@@ -15,9 +15,13 @@
 //! - [`utils`]: various utilities used globally across the crate
 //!
 //! ## Feature Flags
+//! - **`godot`** - Enables [Godot Engine](https://godotengine.org/) classes using [godot-rust/gdext](https://github.com/godot-rust/gdext) crate.
+//! - **`island`** (default) - Enables procedural terrain and island generation library. With `godot` flag, enables IslandBuilder and related classes.
+//! - **`rope`** (default) - Enables rope simulation library. With `godot` flag, enables SimulatedRope and related classes.
+//! - **`camera`** (default) - Enables Camera utility classes.
 //! - **`animation`** - Enables experimental animation library. Not solidified and will see breaking changes over time.
 //! - **`physics_server`** - Enables experimental physics server utilities. Not solidified and will see breaking changes over time.
-//! - **`godot`** - Enables [Godot Engine](https://godotengine.org/) classes using [godot-rust/gdext](https://github.com/godot-rust/gdext) crate.
+// - **`ik`** (WIP) - Experimental IK classes for Godot.
 // - **`nothreads`** (WIP) - Experimental feature for single-threaded Web exports.
 
 // MODULE DECLARATION //
@@ -57,6 +61,7 @@ pub mod mesh {
     /// TriangleMesh and related classes for handling and operating on 3D geometry.
     pub mod trimesh;
 
+    #[cfg(feature = "island")]
     /// Godot-agnostic Island Builder utilities.
     pub mod island;
 
@@ -68,6 +73,7 @@ pub mod mesh {
 }
 /// Data structures and tools for simulated systems.
 pub mod simulation {
+    #[cfg(feature = "rope")]
     /// Data structures for rope simulation.
     /// Godot-agnostic.
     pub mod rope;
@@ -115,18 +121,26 @@ pub mod classes {
     // IMPORTS //
     use godot::prelude::*;
 
+    #[cfg(feature = "camera")]
     /// Simple nodes for building complex camera rigs.
     pub mod camera;
 
+    #[cfg(feature = "ik")]
+    /// Custom IK classes for enhanced character rigs.
+    pub mod ik;
+
+    #[cfg(feature = "island")]
     /// Island Builder data handling.
     pub mod island_settings;
 
+    #[cfg(feature = "island")]
     /// Godot interfaces for Abyss' IslandBuilder tool.
     pub mod island;
 
     /// Godot interfaces for primitive queues.
     pub mod primqueue;
 
+    #[cfg(feature = "rope")]
     /// Godot interfaces for rope simulations.
     pub mod rope;
 

@@ -78,7 +78,7 @@ jobs:
             #       publish: true
             #
             - name: Upload static files as artifact
-              id: deployment
+              id: upload-pages
               uses: actions/upload-pages-artifact@v5
               with:
                   path: ./sphinx/build/html/

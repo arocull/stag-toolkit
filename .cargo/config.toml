@@ -14,3 +14,7 @@ rustflags = [
     "-Z", "unstable-options",
     "-C", "panic=immediate-abort"
 ]
+
+[env]
+GDRUST_GODOT_API_JSON = { value = "./api/extension_api.json", relative = true, force = true }
+GDRUST_GODOT_INTERFACE_JSON = { value = "./api/gdextension_interface.json", relative = true, force = true }

@@ -1,7 +1,7 @@
 .PHONY: all clean derust import sanity dev debug debug-all release bundle bundle-derust test test-rust test-godot test-sanity bench bench-rust bench-godot doc doc-clean doc-gdscript doc-gdextension doc-rust sphinx
 
-FEATURE_FLAGS=,
-FEATURE_FLAGS_DEV=physics_server
+FEATURE_FLAGS=island,rope,camera
+FEATURE_FLAGS_DEV=island,rope,camera,ik
 
 all: debug
 
@@ -15,8 +15,11 @@ derust:
 
 ## BUILD ##
 
+api:
+	@mkdir -p api
+	@cd api && gdvm run 4.8 -- --headless --dump-extension-api-with-docs --dump-gdextension-interface-json
 import:
-	@cd godot && godot --headless --import
+	@cd godot && gdvm run -- --headless --import
 sanity:
 	./build.sh build sanity $(FEATURE_FLAGS)
 dev:
@@ -26,9 +29,9 @@ debug:
 debug-all:
 	./build.sh build debug $(FEATURE_FLAGS) x86_64-unknown-linux-gnu,x86_64-pc-windows-gnu
 release:
-	./build.sh build release $(FEATURE_FLAGS) x86_64-unknown-linux-gnu,x86_64-pc-windows-gnu
+	./build.sh build release $(FEATURE_FLAGS) x86_64-unknown-linux-gnu,x86_64-pc-windows-gnu,aarch64-unknown-linux-gnu
 	# wasm32-unknown-emscripten,aarch64-unknown-linux-gnu
-bundle: debug-all release
+bundle: api debug-all release
 	@mkdir -p build/
 	@cd godot && zip -qqr9 ../build/addon_StagToolkit.zip addons/
 bundle-derust: derust
@@ -45,9 +48,9 @@ test: test-rust test-godot
 test-rust:
 	@./build.sh test
 test-godot: dev
-	@godot --path godot/ --headless --no-header --stagtest --timeout=90 --timescale=5.0
+	@cd godot && gdvm run -- --headless --no-header --stagtest --timeout=90 --timescale=5.0
 test-sanity: sanity test-rust
-	@godot --path godot/ --headless --no-header --stagtest --timeout=90 --test=res://test/sanity
+	@cd godot && gdvm run -- --headless --no-header --stagtest --timeout=90 --test=res://test/sanity
 
 
 bench: bench-rust bench-godot
@@ -61,7 +64,7 @@ bench-rust-simulation:
 	cargo bench --no-default-features --features physics_server -- simulation
 
 bench-godot: build
-	@godot --path godot/ --headless --no-header --stagtest --bench --timeout=300
+	@cd godot && gdvm run -- --headless --no-header --stagtest --bench --timeout=300
 
 
 ## DOC GEN ##

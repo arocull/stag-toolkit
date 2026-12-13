@@ -5,7 +5,7 @@ inputs:
   godot-version:
     description: "What version of the Godot editor to install. Set to null for no installation."
     required: false
-    default: "4.5.1-stable"
+    default: "4.8.0-stable"
   rust-version:
     description: "What version of the Rust toolchain to install"
     required: false
@@ -38,18 +38,28 @@ runs:
     #    echo "import-assets = ${{ inputs.import-assets }}"
     #    echo "import-assets == true? ${{ inputs.import-assets == true }}"
 
+    - name: Setup gdvm
+      uses: adalinesimonian/setup-gdvm@v1.0.0
+
     - name: Install Godot
-      if: ${{ inputs.godot-version != null }}
       shell: bash
-      env:
-        GODOT_VERSION: ${{ inputs.godot-version }}
       run: |
-        ${{ inputs.toolkit-path }}/godot-build/install.sh
-        /usr/local/bin/godot --version
-        PATH=$PATH:~/usr/local/bin
-        rc=/tmp/rcfile
-        echo 'shopt -s expand_aliases' > $rc
-        echo 'alias godot="/usr/local/bin/godot" ' >> $rc
+        gdvm install ${{ inputs.godot-version }}
+        gdvm use ${{ inputs.godot-version }}
+        godot --headless --version
+
+    # - name: Install Godot
+    #   if: ${{ inputs.godot-version != null }}
+    #   shell: bash
+    #   env:
+    #     GODOT_VERSION: ${{ inputs.godot-version }}
+    #   run: |
+    #     ${{ inputs.toolkit-path }}/godot-build/install.sh
+    #     /usr/local/bin/godot --version
+    #     PATH=$PATH:~/usr/local/bin
+    #     rc=/tmp/rcfile
+    #     echo 'shopt -s expand_aliases' > $rc
+    #     echo 'alias godot="/usr/local/bin/godot" ' >> $rc
 
     - name: Install MinGW
       if: ${{ inputs.cross-compile == 'true' }}
@@ -66,7 +76,6 @@ runs:
         override: false
 
     # TODO: set up Android NDK so we can cross-compile to Android
-
     - name: Add Rust Cross-Compile Targets
       if: ${{ inputs.cross-compile == 'true' }}
       shell: bash
@@ -79,14 +88,14 @@ runs:
       shell: bash
       run: |
         cd ${{ inputs.toolkit-path }}
-        make debug
+        make api debug
 
     - name: Build StagToolkit (Cross-Platform)
       if: ${{ inputs.cross-compile == 'true' }}
       shell: bash
       run: |
         cd ${{ inputs.toolkit-path }}
-        make release
+        make api release
 
       # Regular LFS fetch does not work on Gitea
       # https://gitea.com/gitea/act_runner/issues/164

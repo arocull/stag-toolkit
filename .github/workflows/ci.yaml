@@ -5,9 +5,9 @@ run-name: Lint and Test ${{ github.sha }}
 on:
   push:
     tags-ignore:
-      - '**'
+      - "**"
     branches:
-      - '**'
+      - "**"
   workflow_dispatch:
 
 jobs:
@@ -28,6 +28,13 @@ jobs:
           fetch-depth: 1
           lfs: true
           persist-credentials: false
+
+      - name: Setup gdvm
+        uses: adalinesimonian/setup-gdvm@v1.0.0
+
+      - name: Setup GDExtension API Interface
+        shell: bash
+        run: make api
 
       - name: Install Rust toolchain
         uses: crusty-pie/toolchain@v1
